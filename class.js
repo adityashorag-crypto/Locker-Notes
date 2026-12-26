@@ -252,6 +252,24 @@ mainText = mainText.replace(/^ANSWER:\s*/i, '').trim();
 return { mainText, steps };
 }
 
+// KaTeX math rendering (optional). If the CDN is unreachable (offline), window.__katexFailed
+// is set by the onerror handlers in class.html and answers simply stay as plain text.
+function renderMath(container){
+try{
+if(window.__katexFailed || typeof window.renderMathInElement !== 'function') return;
+const t = container.textContent || '';
+if(t.indexOf('$$') === -1 && t.indexOf('\\(') === -1 && t.indexOf('\\[') === -1) return;
+window.renderMathInElement(container, {
+delimiters: [
+{left: '$$', right: '$$', display: true},
+{left: '\\(', right: '\\)', display: false},
+{left: '\\[', right: '\\]', display: true}
+],
+throwOnError: false
+});
+}catch(e){}
+}
+
 let loadingInterval;
 function startLoadingAnimation(el){
 const phrases = ['Thinking', 'Working on it', 'Almost there'];
@@ -297,6 +315,7 @@ flow.appendChild(arrow);
 });
 container.appendChild(flow);
 }
+renderMath(container);
 }
 
 // How long to wait for the AI Teacher before giving up (milliseconds).
@@ -372,6 +391,7 @@ writeSavedNotes(list); renderSavedNotes();
 btn.textContent = 'Saved'; btn.disabled = true;
 };
 box.appendChild(btn);
+addLockerSave(box, 'AI Teacher answer', answer, 'Question: ' + question.slice(0, 120));
 }
 function renderSavedNotes(){
 const wrap = document.getElementById('savedNotes');
@@ -479,6 +499,7 @@ if(d && d.practice && d.practice.question){
 renderPractice(out, d.practice);
 } else if(d && d.answer){
 out.textContent = cleanAnswerText(d.answer);
+renderMath(out);
 } else {
 out.className = 'answer-box tool-out visible error';
 out.textContent = teacherErrorMessage(result, 'The AI Teacher is taking a break right now. Please try again in a little while.');
@@ -554,13 +575,19 @@ if(!q || qDiv.querySelector('.mock-explain-btn')) return;
 const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn-ghost mock-explain-btn'; btn.textContent = q.e ? 'Show explanation' : 'Explain this answer';
 const out = document.createElement('p'); out.className = 'mock-explain tool-out';
 btn.onclick = async function(){
-if(q.e){ out.textContent = q.e; btn.disabled = true; return; }
+if(q.e){ out.textContent = q.e; btn.disabled = true; renderMath(out); addLockerSave(out, 'Mock test explanation', q.e, 'Mock test: ' + q.q.slice(0, 120)); return; }
 btn.disabled = true; out.textContent = 'Working on it...';
 const L = ['A', 'B', 'C', 'D', 'E', 'F'];
 const text = 'Options:\n' + q.options.map(function(o, i){ return L[i] + ') ' + o; }).join('\n') + '\nCorrect answer: ' + L[q.correct] + ') ' + q.options[q.correct] + '\nStudent chose: ' + (chosen >= 0 ? L[chosen] + ') ' + q.options[chosen] : 'nothing');
 try{
 const result = await callTeacher({ mode: 'explain', topic: q.q, text: text, context: levelName(country, level, currentStream) });
-out.textContent = (result.data && result.data.answer) ? cleanAnswerText(result.data.answer) : teacherErrorMessage(result, 'The AI Teacher is taking a break right now. Please try again later.');
+if(result.data && result.data.answer){
+out.textContent = cleanAnswerText(result.data.answer);
+renderMath(out);
+addLockerSave(out, 'Mock test explanation', result.data.answer, 'Mock test: ' + q.q.slice(0, 120));
+} else {
+out.textContent = teacherErrorMessage(result, 'The AI Teacher is taking a break right now. Please try again later.');
+}
 }catch(err){ out.textContent = teacherCatchMessage(err); }
 btn.disabled = false;
 };
@@ -668,7 +695,7 @@ tick(); sprintTimer = setInterval(tick, 1000);
 }
 
 // ---- Saved data controls ----
-const DATA_KEYS = ['lockerNotesSaved', 'lockerPlan', 'lockerProgress', 'lockerMistakes', 'lockerRecent', 'lockerTextSize', 'lockerSprintMin', 'lockerTopics'];
+const DATA_KEYS = ['lockerNotesSaved', 'lockerPlan', 'lockerProgress', 'lockerMistakes', 'lockerRecent', 'lockerTextSize', 'lockerSprintMin', 'lockerTopics', 'lockerMyClass', 'lockerAskMode', 'lockerLockerItems'];
 function renderDataControls(){
 const wrap = document.getElementById('dataControls');
 if(!wrap) return;
@@ -683,11 +710,101 @@ btn.onclick = function(){
 if(!window.confirm(b[0] + '? This cannot be undone.')) return;
 b[1].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
 if(b[1].indexOf('lockerTextSize') >= 0) document.documentElement.style.fontSize = '';
-renderSavedNotes(); renderPlan(); renderProgress(); renderMistakes(); renderReview(); renderDataControls();
+renderSavedNotes(); renderPlan(); renderProgress(); renderMistakes(); renderReview(); renderDataControls(); renderLockerCount(); renderLockerList();
 };
 wrap.appendChild(btn);
 });
 }
+
+// ---- My Study Locker: saved notes drawer (kept in this browser only, works offline) ----
+const LOCKER_KEY = 'lockerLockerItems';
+const LOCKER_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>';
+const LOCKER_SAVED_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/><path d="m9 10 2 2 4-4"/></svg>';
+const LOCKER_PRINTER_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>';
+const LOCKER_TRASH_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>';
+function readLocker(){ const v = readJSON(LOCKER_KEY, []); return Array.isArray(v) ? v : []; }
+function writeLocker(list){ writeJSON(LOCKER_KEY, list.slice(0, 50)); }
+function saveToLocker(title, body, src){
+const list = readLocker();
+list.unshift({ id: String(Date.now()) + Math.floor(Math.random() * 1000), title: String(title || '').slice(0, 160), body: cleanAnswerText(String(body || '')).slice(0, 2000), src: src || 'Saved', d: todayStr() });
+writeLocker(list); renderLockerCount(); renderLockerList();
+}
+function deleteLockerItem(id){ writeLocker(readLocker().filter(function(x){ return x.id !== id; })); renderLockerCount(); renderLockerList(); }
+function renderLockerCount(){
+const el = document.getElementById('lockerCount');
+if(!el) return;
+const n = readLocker().length;
+el.textContent = n > 99 ? '99+' : String(n);
+el.hidden = n === 0;
+}
+function renderLockerList(){
+const wrap = document.getElementById('lockerList');
+if(!wrap) return;
+wrap.textContent = '';
+const list = readLocker();
+if(!list.length){ const p = document.createElement('p'); p.className = 'locker-empty'; p.textContent = 'Nothing saved yet. Press Save to Locker on any AI answer or mock-test explanation.'; wrap.appendChild(p); return; }
+list.forEach(function(item){
+const card = document.createElement('div'); card.className = 'locker-item';
+const top = document.createElement('div'); top.className = 'locker-item-top';
+const badge = document.createElement('span'); badge.className = 'locker-src'; badge.textContent = item.src || 'Saved';
+const date = document.createElement('span'); date.className = 'locker-date'; date.textContent = item.d || '';
+top.appendChild(badge); top.appendChild(date);
+const h = document.createElement('h4'); h.textContent = item.title || 'Saved note';
+const p = document.createElement('p'); p.textContent = item.body || '';
+const actions = document.createElement('div'); actions.className = 'locker-actions';
+const printBtn = document.createElement('button'); printBtn.type = 'button'; printBtn.className = 'btn btn-ghost locker-btn';
+printBtn.innerHTML = LOCKER_PRINTER_SVG + ' Print';
+printBtn.onclick = function(){ printLockerNote(item); };
+const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'btn btn-ghost locker-btn';
+delBtn.innerHTML = LOCKER_TRASH_SVG + ' Delete';
+delBtn.onclick = function(){ deleteLockerItem(item.id); };
+actions.appendChild(printBtn); actions.appendChild(delBtn);
+card.appendChild(top); card.appendChild(h); card.appendChild(p); card.appendChild(actions);
+wrap.appendChild(card);
+});
+}
+// Adds a "Save to Locker" bookmark button under an answer or explanation.
+function addLockerSave(container, src, body, title){
+if(!container || container.querySelector('.locker-save-btn')) return;
+const bm = document.createElement('button');
+bm.type = 'button'; bm.className = 'btn btn-ghost retry-btn locker-save-btn';
+bm.innerHTML = LOCKER_SVG + ' Save to Locker';
+bm.onclick = function(){
+saveToLocker(title, body, src);
+bm.disabled = true; bm.innerHTML = LOCKER_SAVED_SVG + ' Saved';
+};
+container.appendChild(bm);
+}
+function printLockerNote(item){
+const box = document.getElementById('printNote');
+if(!box) return;
+box.textContent = '';
+const h = document.createElement('h2'); h.textContent = item.title || 'Saved note'; box.appendChild(h);
+const meta = document.createElement('p'); meta.className = 'print-meta';
+meta.textContent = (item.src ? item.src + ' \u00b7 ' : '') + (item.d || '') + ' \u00b7 Locker Notes';
+box.appendChild(meta);
+const body = document.createElement('div'); body.className = 'print-body'; body.textContent = item.body || '';
+box.appendChild(body);
+document.body.classList.add('print-note');
+const finish = function(){ document.body.classList.remove('print-note'); window.removeEventListener('afterprint', finish); };
+window.addEventListener('afterprint', finish);
+window.print();
+setTimeout(finish, 3000);
+}
+function toggleLockerDrawer(open){
+const drawer = document.getElementById('lockerDrawer');
+const overlay = document.getElementById('lockerOverlay');
+const btn = document.getElementById('lockerDrawerBtn');
+if(!drawer) return;
+const show = (typeof open === 'boolean') ? open : !drawer.classList.contains('open');
+drawer.classList.toggle('open', show);
+drawer.setAttribute('aria-hidden', show ? 'false' : 'true');
+if(overlay) overlay.hidden = !show;
+if(btn) btn.setAttribute('aria-expanded', show ? 'true' : 'false');
+document.body.classList.toggle('locker-open', show);
+if(show) renderLockerList();
+}
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') toggleLockerDrawer(false); });
 
 // ---- Print my plan ----
 function printPlan(){
@@ -753,6 +870,23 @@ el.appendChild(document.createTextNode("Check your own school, state or province
 }
 }
 
+// ---- Answer style modes (prepended to the question before calling the AI Teacher) ----
+const ASK_MODES = {
+eli12: { label: "Explain Like I'm 12", prefix: 'Answer in simple words, like I am 12 years old.' },
+bullets: { label: '5-Bullet Revision', prefix: 'Answer in exactly 5 short revision bullet points.' },
+exam: { label: 'Formal Exam Answer', prefix: 'Answer formally, like a full-mark exam answer with clear steps.' }
+};
+let currentAskMode = 'eli12';
+try{ const m = localStorage.getItem('lockerAskMode'); if(m && ASK_MODES[m]) currentAskMode = m; }catch(e){}
+function setAskMode(mode){
+if(!ASK_MODES[mode]) return;
+currentAskMode = mode;
+try{ localStorage.setItem('lockerAskMode', mode); }catch(e){}
+const row = document.getElementById('askModeRow');
+if(!row) return;
+row.querySelectorAll('.mode-pill').forEach(function(b){ b.setAttribute('aria-checked', b.getAttribute('data-mode') === mode ? 'true' : 'false'); });
+}
+
 async function askQuestion(){
 const input = document.getElementById('questionInput');
 const answerBox = document.getElementById('answerBox');
@@ -769,8 +903,14 @@ askBtn.disabled = true;
 answerBox.className = 'answer-box visible loading';
 startLoadingAnimation(answerBox);
 
+// Prepend the chosen answer style, but keep the student's own text within the
+// Worker's 1000-character question limit (it truncates anything longer).
+let styledQuestion = question;
+const modePrefix = (ASK_MODES[currentAskMode] && ASK_MODES[currentAskMode].prefix) || '';
+if(modePrefix && question.length <= 850){ styledQuestion = modePrefix + '\n\n' + question; }
+
 try{
-const result = await callTeacher({ question: question, context: askContext() });
+const result = await callTeacher({ question: styledQuestion, context: askContext() });
 stopLoadingAnimation();
 
 if(result.data && result.data.answer){
@@ -1076,7 +1216,7 @@ renderPlan(); renderProgress(); updateToolMode();
 (function(){ const pi = document.getElementById('planInput'); if(pi) pi.addEventListener('keydown', function(e){ if(e.key === 'Enter') addPlanItem(); }); })();
 renderMistakes();
 ['answerBox','toolOut','coachOutput'].forEach(function(id){ const el = document.getElementById(id); if(el) el.setAttribute('aria-live', 'polite'); });
-renderReview(); renderDataControls();
+renderReview(); renderDataControls(); renderLockerCount(); renderLockerList(); setAskMode(currentAskMode);
 (function(){
 const m = parseInt(localStorage.getItem('lockerSprintMin'), 10), inp = document.getElementById('sprintMin');
 if(inp && m >= 5 && m <= 60) inp.value = m;

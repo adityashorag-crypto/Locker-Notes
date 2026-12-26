@@ -1,7 +1,7 @@
 // Locker Notes service worker (offline support).
 // IMPORTANT: when you add, rename or delete a site file, update ASSETS below
 // and change the number in CACHE_NAME so visitors get the new version.
-const CACHE_NAME = 'locker-notes-v5';
+const CACHE_NAME = 'locker-notes-v6';
 const ASSETS = [
   './',
   './index.html',
