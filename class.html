@@ -9,16 +9,16 @@
 </script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23FFD23F'/><text x='32' y='45' font-family='monospace' font-weight='800' font-size='36' fill='%231C2B3A' text-anchor='middle'>L</text></svg>">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1C2B3A">
+<meta name="theme-color" content="#F8FAFC">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Locker Notes">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"></noscript>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ec86fbf6aa5c4fb08f10c71c2e8cd34a"}'></script>
 <title>Locker Notes</title>
 <meta property="og:title" content="Locker Notes — Free Homework Help &amp; Advice">
@@ -28,21 +28,20 @@
 </head>
 <body>
 <header>
-<div class="spiral"></div>
-<div class="thread"></div>
 <div class="header-inner">
 <a href="index.html" style="text-decoration:none;"><div class="brand">
+<svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>
 <span class="brand-tab">Locker Notes</span>
 <span class="brand-sub">homework help &amp; advice</span>
 </div></a>
 <nav><a href="index.html">Home</a><a href="#help">Homework Help</a><a href="#mocktest">Mock Tests</a><a href="#ask">AI Teacher</a><a href="#advice">Advice</a></nav>
-<button class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle dark mode">&#127769;</button>
+<button class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle dark mode"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
 </div>
 </header>
 <main class="wrap">
 
 <section style="padding-top:34px; padding-bottom:10px;">
-<a href="index.html" class="back-link">&larr; Back to home</a>
+<a href="index.html" class="back-link"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg> Back to home</a>
 <div class="page-context">
 <div>
 <h2 id="ctxTitle">Loading&hellip;</h2>
@@ -64,33 +63,57 @@
 </section>
 
 <section id="plan">
-<div class="section-head"><h2>&#128197; My Study Plan</h2><p>Set a small goal for today. Everything stays on this device.</p></div>
+<div class="section-head"><h2><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg> My Study Plan</h2><p>Set a small goal for today. Everything stays on this device.</p></div>
 <div class="plan-wrap">
-<div class="coach-row"><input type="text" class="coach-input" id="planInput" maxlength="80" placeholder="Today's goal, e.g. finish 10 fractions questions" aria-label="Today's goal"><button class="btn btn-solid" type="button" onclick="addPlanItem()">Add goal</button></div>
+<p class="no-print"><button class="btn btn-ghost" type="button" onclick="printPlan()">Print my plan</button></p>
+<div class="coach-row no-print"><input type="text" class="coach-input" id="planInput" maxlength="80" placeholder="Today's goal, e.g. finish 10 fractions questions" aria-label="Today's goal"><button class="btn btn-solid" type="button" onclick="addPlanItem()">Add goal</button></div>
 <ul class="plan-list" id="planList"></ul>
 <h3>My progress</h3>
 <ul class="plan-list" id="progressList"></ul>
+<h3>Review today</h3>
+<div id="reviewArea"></div>
 <h3>Mistakes to review</h3>
 <div id="mistakeList"></div>
+<div class="no-print">
+<h3>Study sprint (optional)</h3>
+<div class="coach-row">
+<label for="sprintMin">Minutes</label>
+<input type="number" id="sprintMin" class="coach-input" min="5" max="60" value="15" style="max-width:100px">
+<button class="btn btn-solid" type="button" id="sprintBtn" onclick="toggleSprint()">Start sprint</button>
+</div>
+<p id="sprintStatus"></p>
+<p id="sprintDone" role="status"></p>
+<h3>My saved data</h3>
+<div id="dataControls"></div>
+</div>
+</div>
+</section>
+
+<section id="topics">
+<div class="section-head"><h2><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg> Topic Map</h2><p>A typical order to study topics in. Your school's syllabus may differ, so check with your teacher.</p></div>
+<div class="plan-wrap">
+<label for="topicSubject">Subject</label>
+<select id="topicSubject" class="coach-select" onchange="renderTopicMap()"><option value="math">Mathematics</option><option value="science">Science</option><option value="english">English</option></select>
+<div id="topicMap"></div>
 </div>
 </section>
 
 <section id="quick">
 <div class="section-head">
-<h2>&#128269; Quick Answers</h2>
+<h2><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg> Quick Answers</h2>
 <p>Type a keyword and see if we've already got you covered.</p>
 </div>
 <div class="search-wrap reveal">
 <input type="text" class="search-input" id="quickSearch" placeholder="Try 'fractions', 'photosynthesis', 'essay intro'...">
 <p class="search-hint">Matches update as you type.</p>
-<p class="search-trust">&#10003; 100% free, no account needed</p>
+<p class="search-trust"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> 100% free, no account needed</p>
 <div class="qa-results" id="qaResults"></div>
 </div>
 </section>
 
 <section id="help">
 <div class="section-head">
-<h2>&#128218; Homework Help</h2>
+<h2><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg> Homework Help</h2>
 <p id="hwSub">Study strategies for you &mdash; pick a subject.</p>
 </div>
 <div class="tabbar" role="tablist" id="hwTabbar"></div>
@@ -99,7 +122,7 @@
 
 <section id="mocktest">
 <div class="section-head">
-<h2>&#128221; Mock Tests</h2>
+<h2><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg> Mock Tests</h2>
 <p>Pick a subject and test yourself with a quick 5-question quiz.</p>
 </div>
 <div class="mock-wrap reveal">
@@ -112,7 +135,7 @@
 
 <section id="ask">
 <div class="section-head">
-<h2>&#128172; AI Teacher</h2>
+<h2><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg> AI Teacher</h2>
 <p>Meet Coach Locker &mdash; ask any homework or life question, or get help drafting an essay, composition, or email.</p>
 </div>
 <div class="tabbar" role="tablist" id="teacherTabbar">
@@ -122,7 +145,7 @@
 </div>
 <div class="panel-wrap reveal">
 <div class="panel active" id="teacherPanelAsk">
-<div class="ask-wrap" style="box-shadow:none; padding:0; border-top:none;">
+<div class="ask-wrap">
 <div class="ask-context-row">
 <select id="askSubject" class="coach-select" aria-label="Subject"><option value="">Any subject</option><option>Mathematics</option><option>Science</option><option>English</option><option>History</option><option>Geography</option><option>Computer Science</option><option>Other</option></select>
 <input id="askTopic" class="coach-input" maxlength="40" placeholder="Topic (optional), e.g. fractions" aria-label="Topic">
@@ -177,7 +200,7 @@
 
 <section id="advice">
 <div class="section-head">
-<h2>&#128204; Advice Corkboard</h2>
+<h2><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.797a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg> Advice Corkboard</h2>
 <p>A few things worth pinning up.</p>
 </div>
 <div class="reveal">
@@ -188,7 +211,7 @@
 
 <section id="share">
 <div class="section-head">
-<h2>&#128227; Share Locker Notes</h2>
+<h2><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.54" y1="13.51" y2="17.49"/><line x1="15.54" x2="8.59" y1="6.51" y2="10.49"/></svg> Share Locker Notes</h2>
 <p>Know someone who could use free instant homework help?</p>
 </div>
 <div class="share-row reveal">
@@ -198,6 +221,7 @@
 </div>
 </section>
 
+<section id="about-content"><p id="contentNote" class="content-note"></p></section>
 </main>
 
 <footer>

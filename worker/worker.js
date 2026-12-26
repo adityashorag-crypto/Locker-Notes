@@ -23,6 +23,13 @@ const MAX_QUESTION = 1000;
 const MAX_TOPIC = 200;
 const MAX_CONTEXT = 80;
 const MAX_TEXT = 3000;
+
+// Simple request guard: at most RATE_MAX requests per visitor address in RATE_WINDOW_MS.
+// It lives in the Worker's memory, so it stops fast spamming but is not a perfect limit.
+// Students on one school network share an address, so keep RATE_MAX generous.
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const RATE_MAX = 40;
+const recentHits = new Map();
 const TOOL_MODES = ['summary', 'practice', 'mistake', 'writing', 'explain'];
 
 const WRITING_TYPES = {
@@ -78,6 +85,9 @@ export default {
     }
     if (!ALLOWED_ORIGINS.includes(origin)) {
       return json({ error: 'This website is not allowed to use the AI Teacher.' }, 403, cors);
+    }
+    if (tooManyRequests(request.headers.get('CF-Connecting-IP') || 'unknown')) {
+      return json({ error: 'You have asked a lot of questions in a short time. Please wait a few minutes and try again.' }, 429, cors);
     }
     if (!env.GEMINI_API_KEY) {
       console.error('GEMINI_API_KEY is not set on this Worker.');
@@ -259,4 +269,14 @@ function parsePractice(t) {
 // A short code (like 404) added to the friendly message so the owner can tell what went wrong.
 function codeNote(err) {
   return err && err.status ? ' (code ' + err.status + ')' : '';
+}
+
+function tooManyRequests(ip) {
+  const now = Date.now();
+  const hits = (recentHits.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
+  const blocked = hits.length >= RATE_MAX;
+  if (!blocked) hits.push(now);
+  recentHits.set(ip, hits);
+  if (recentHits.size > 5000) recentHits.clear();
+  return blocked;
 }

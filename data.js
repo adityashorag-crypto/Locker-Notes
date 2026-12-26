@@ -58,6 +58,14 @@ const exam = [
 { q: 'Why are past papers useful for revision?', options: ['They show the style of questions and help with timing', 'They tell you the exact questions in your next exam', 'They replace the need to learn the syllabus', 'They are only useful for teachers'], correct: 0 },
 { q: 'What is a good first step when you start revising a subject?', options: ['Skip the topics you find hard', 'Read the syllabus to see what can be tested', 'Memorise one past paper answer', 'Start with the last topic only'], correct: 1 }
 ];
+const why = [
+"'State' asks for a short, direct answer with no long explanation. A long essay, a diagram or a detailed comparison belongs to other command words.",
+"'Explain' asks for reasons: why or how something happens. A one-word answer or a list of facts gives no reasons, and copying the question earns no marks.",
+"A mark scheme shows how marks are given for each answer. It is not a timetable, a list of venues or revision notes.",
+"Past papers show the style of questions and help you practise timing. They will not contain your exact next questions, and they do not replace learning the syllabus.",
+"Reading the syllabus shows what can be tested, so you can plan your revision. Skipping hard topics, memorising one answer or revising only the last topic leaves gaps."
+];
+exam.forEach(function(q, i){ q.e = why[i]; });
 ['10', '11', '12', '13'].forEach(function(l){ const m = MOCK.cambridge[l]; if(m && typeof m === 'object' && !Array.isArray(m)) m.examskills = exam; });
 })();
 // Label for a class button/title. Uses custom names (like "IGCSE Year 10") when a curriculum has them.
@@ -88,3 +96,34 @@ wrap.appendChild(btn);
 });
 document.body.appendChild(wrap);
 })();
+
+// Typical topic order by subject and age band (a general guide only; schools differ). Each entry is [topic, learn first].
+// Bands: A = classes 1 to 3, B = 4 to 6, C = 7 to 9, D = 10 and up.
+const TOPICS = {
+math: { label: 'Mathematics',
+A: [['Counting and place value',''],['Addition and subtraction','Counting and place value'],['Shapes and patterns',''],['Measuring length, weight and time',''],['Multiplication tables','Addition and subtraction']],
+B: [['Large numbers and place value',''],['Multiplication and division','Large numbers and place value'],['Fractions','Multiplication and division'],['Decimals and percentages','Fractions'],['Area and perimeter','Multiplication and division'],['Data and graphs','']],
+C: [['Negative numbers',''],['Ratio and proportion','Negative numbers'],['Algebra basics','Negative numbers'],['Equations','Algebra basics'],['Angles and geometry',''],['Probability and statistics','Ratio and proportion']],
+D: [['Algebra and graphs',''],['Geometry and trigonometry','Algebra and graphs'],['Statistics and probability',''],['Sequences and series','Algebra and graphs'],['Calculus (if it is in your course)','Algebra and graphs']] },
+science: { label: 'Science',
+A: [['Living things and their needs',''],['Plants','Living things and their needs'],['Animals and habitats','Living things and their needs'],['Solids, liquids and gases',''],['Weather and seasons','']],
+B: [['Plants and food chains',''],['The human body',''],['Materials and changes',''],['Forces and motion',''],['Light and sound',''],['Earth and space','']],
+C: [['Cells and body systems',''],['The particle model of matter',''],['Chemical reactions','The particle model of matter'],['Energy and electricity',''],['Forces and motion',''],['Ecosystems and inheritance','Cells and body systems']],
+D: [['Biology: cells to ecosystems',''],['Chemistry: atoms, bonding and reactions',''],['Physics: forces, energy and waves',''],['Practical skills and data analysis','']] },
+english: { label: 'English',
+A: [['Phonics and spelling',''],['Reading short texts','Phonics and spelling'],['Sentences and punctuation',''],['Writing a short story','Sentences and punctuation']],
+B: [['Reading comprehension',''],['Grammar: nouns, verbs and adjectives',''],['Writing paragraphs','Grammar: nouns, verbs and adjectives'],['Letters and emails','Writing paragraphs'],['Building vocabulary','']],
+C: [['Reading between the lines',''],['Essay structure',''],['Descriptive and narrative writing','Essay structure'],['Persuasive writing','Essay structure'],['Grammar and punctuation review','']],
+D: [['Analysing texts',''],['Essay planning and argument','Analysing texts'],['Formal writing: letters and reports',''],['Exam technique','Essay planning and argument']] }
+};
+function topicBand(lv){ const n = parseInt(lv, 10); return n <= 3 ? 'A' : n <= 6 ? 'B' : n <= 9 ? 'C' : 'D'; }
+
+// "About this content" note. Update CONTENT_UPDATED whenever study content changes.
+const CONTENT_UPDATED = '24 November 2026';
+const OFFICIAL_LINKS = {
+india: ['CBSE', 'https://www.cbse.gov.in/'],
+icse: ['CISCE (ICSE and ISC)', 'https://www.cisce.org/'],
+uk: ['the National Curriculum in England', 'https://www.gov.uk/government/collections/national-curriculum'],
+ib: ['the International Baccalaureate', 'https://www.ibo.org/'],
+cambridge: ['Cambridge International', 'https://www.cambridgeinternational.org/']
+};

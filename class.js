@@ -36,16 +36,20 @@ function levelName(country, level, stream){
   return t;
 }
 
+const THEME_ICONS = {
+ sun:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
+ moon:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
+};
 function toggleTheme(){
 const cur = document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
 const next = cur==='dark'?'light':'dark';
 document.documentElement.setAttribute('data-theme',next);
 const b=document.getElementById('themeToggleBtn');
-if(b) b.textContent = next==='dark'?'\u2600\ufe0f':'\ud83c\udf19';
+if(b) b.innerHTML = next==='dark'?THEME_ICONS.sun:THEME_ICONS.moon;
 try{localStorage.setItem('lockerNotesTheme',next);}catch(e){}
 }
 (function(){const cur=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
-const b=document.getElementById('themeToggleBtn'); if(b) b.textContent = cur==='dark'?'\u2600\ufe0f':'\ud83c\udf19';})();
+const b=document.getElementById('themeToggleBtn'); if(b) b.innerHTML = cur==='dark'?THEME_ICONS.sun:THEME_ICONS.moon;})();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 function initReveal(){
 const els=document.querySelectorAll('.reveal:not(.in-view)');
@@ -57,7 +61,7 @@ els.forEach(function(el){io.observe(el);});
 initReveal();
 
 function celebrate(){
-const colors = ['#3E8EDE','#4CAF7D','#CE9A25','#E8543E','#8B6FCE','#FFD23F'];
+const colors = ['#2563EB','#059669','#D97706','#E11D48','#7C3AED','#60A5FA'];
 for(let i = 0; i < 60; i++){
 const piece = document.createElement('div');
 piece.className = 'confetti-piece';
@@ -153,12 +157,12 @@ resultBox.className = 'mock-result visible' + (isPerfect ? ' perfect' : '');
 
 let prefixText, suffixText;
 if(isPerfect){
-prefixText = '🎉 Perfect score! ';
+prefixText = 'Perfect score! ';
 suffixText = '';
 celebrate();
 } else if(isNewBest){
 prefixText = 'You scored ';
-suffixText = ' — 🏆 New best!';
+suffixText = ' — New best!';
 } else {
 prefixText = 'You scored ';
 suffixText = '';
@@ -547,9 +551,10 @@ ul.appendChild(li);
 // ---- Explain a mock test answer with the AI Teacher ----
 function addExplainButton(qDiv, q, chosen){
 if(!q || qDiv.querySelector('.mock-explain-btn')) return;
-const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn-ghost mock-explain-btn'; btn.textContent = 'Explain this answer';
+const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn-ghost mock-explain-btn'; btn.textContent = q.e ? 'Show explanation' : 'Explain this answer';
 const out = document.createElement('p'); out.className = 'mock-explain tool-out';
 btn.onclick = async function(){
+if(q.e){ out.textContent = q.e; btn.disabled = true; return; }
 btn.disabled = true; out.textContent = 'Working on it...';
 const L = ['A', 'B', 'C', 'D', 'E', 'F'];
 const text = 'Options:\n' + q.options.map(function(o, i){ return L[i] + ') ' + o; }).join('\n') + '\nCorrect answer: ' + L[q.correct] + ') ' + q.options[q.correct] + '\nStudent chose: ' + (chosen >= 0 ? L[chosen] + ') ' + q.options[chosen] : 'nothing');
@@ -569,9 +574,9 @@ const shown = area._questions || [];
 let list = readJSON(MIST_KEY, []);
 shown.forEach(function(q, i){
 list = list.filter(function(m){ return m.q !== q.q; });
-if(missedIdx.indexOf(i) >= 0) list.unshift({ s: (SUBJECT_LABELS[subj] || subj), q: q.q, a: q.options[q.correct] });
+if(missedIdx.indexOf(i) >= 0) list.unshift({ s: (SUBJECT_LABELS[subj] || subj), q: q.q, a: q.options[q.correct], o: q.options, c: q.correct, b: 0, d: addDays(1) });
 });
-writeJSON(MIST_KEY, list.slice(0, 40)); renderMistakes();
+writeJSON(MIST_KEY, list.slice(0, 40)); renderMistakes(); renderReview();
 }
 function renderMistakes(){
 const wrap = document.getElementById('mistakeList');
@@ -591,6 +596,161 @@ g.appendChild(ul); wrap.appendChild(g);
 const clr = document.createElement('button'); clr.type = 'button'; clr.className = 'btn btn-ghost'; clr.textContent = 'Clear this list';
 clr.onclick = function(){ writeJSON(MIST_KEY, []); renderMistakes(); };
 wrap.appendChild(clr);
+}
+
+// ---- Spaced review: missed questions come back after 1, 2, 4, 7 and 14 days ----
+const REVIEW_STEPS = [1, 2, 4, 7, 14];
+function addDays(n){ const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+function dueItems(){ const t = todayStr(); return readJSON(MIST_KEY, []).filter(function(m){ return m.o && m.d && m.d <= t; }); }
+function renderReview(){
+const wrap = document.getElementById('reviewArea');
+if(!wrap) return;
+wrap.textContent = '';
+const due = dueItems();
+const p = document.createElement('p');
+if(!due.length){ p.textContent = 'Nothing to review today. Questions you miss come back here after a day, then less often as you get them right.'; wrap.appendChild(p); return; }
+p.textContent = due.length + (due.length === 1 ? ' question is' : ' questions are') + ' ready to review.';
+wrap.appendChild(p);
+const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn-solid'; btn.textContent = 'Start review';
+btn.onclick = function(){ reviewNext(wrap); };
+wrap.appendChild(btn);
+}
+function reviewNext(wrap){
+const due = dueItems();
+wrap.textContent = '';
+if(!due.length){ renderReview(); return; }
+const m = due[0];
+const q = document.createElement('p'); q.textContent = m.q; wrap.appendChild(q);
+const row = document.createElement('div'); row.className = 'mock-retry-row';
+const fb = document.createElement('p'); fb.setAttribute('aria-live', 'polite');
+m.o.forEach(function(opt, i){
+const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-ghost'; b.textContent = opt;
+b.onclick = function(){
+const list = readJSON(MIST_KEY, []);
+const at = list.findIndex(function(x){ return x.q === m.q; });
+const right = (i === m.c);
+if(at >= 0){
+if(right){ const nb = (list[at].b || 0) + 1; if(nb >= REVIEW_STEPS.length){ list.splice(at, 1); } else { list[at].b = nb; list[at].d = addDays(REVIEW_STEPS[nb]); } }
+else { list[at].b = 0; list[at].d = addDays(1); }
+writeJSON(MIST_KEY, list);
+}
+Array.prototype.forEach.call(row.children, function(x){ x.disabled = true; });
+fb.textContent = right ? 'Correct!' : 'Not quite. The answer is: ' + m.a;
+const next = document.createElement('button'); next.type = 'button'; next.className = 'btn btn-solid'; next.textContent = 'Next';
+next.onclick = function(){ renderMistakes(); reviewNext(wrap); };
+wrap.appendChild(next);
+};
+row.appendChild(b);
+});
+wrap.appendChild(row); wrap.appendChild(fb);
+}
+
+// ---- Study sprint timer (optional) ----
+let sprintTimer = null;
+function toggleSprint(){
+const btn = document.getElementById('sprintBtn'), status = document.getElementById('sprintStatus'), done = document.getElementById('sprintDone'), inp = document.getElementById('sprintMin');
+if(sprintTimer){ clearInterval(sprintTimer); sprintTimer = null; btn.textContent = 'Start sprint'; status.textContent = ''; done.textContent = 'Sprint stopped.'; return; }
+let mins = parseInt(inp.value, 10); if(!(mins >= 5)) mins = 5; if(mins > 60) mins = 60; inp.value = mins;
+try{ localStorage.setItem('lockerSprintMin', String(mins)); }catch(e){}
+const end = Date.now() + mins * 60000;
+btn.textContent = 'Stop sprint'; done.textContent = '';
+function tick(){
+const left = Math.max(0, Math.round((end - Date.now()) / 1000));
+if(left === 0){
+clearInterval(sprintTimer); sprintTimer = null; btn.textContent = 'Start sprint'; status.textContent = '';
+done.textContent = 'Time for a break! Stand up, stretch and drink some water.';
+try{ if(navigator.vibrate) navigator.vibrate(300); }catch(e){}
+return;
+}
+status.textContent = 'Focus time left: ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+}
+tick(); sprintTimer = setInterval(tick, 1000);
+}
+
+// ---- Saved data controls ----
+const DATA_KEYS = ['lockerNotesSaved', 'lockerPlan', 'lockerProgress', 'lockerMistakes', 'lockerRecent', 'lockerTextSize', 'lockerSprintMin', 'lockerTopics'];
+function renderDataControls(){
+const wrap = document.getElementById('dataControls');
+if(!wrap) return;
+wrap.textContent = '';
+const counts = [['saved answers', readSavedNotes().length], ['study goals', readPlan().items.length], ['finished tests', readJSON(PROG_KEY, []).length], ['questions to review', readJSON(MIST_KEY, []).length]];
+const p = document.createElement('p');
+p.textContent = 'Saved on this device only: ' + counts.map(function(c){ return c[1] + ' ' + c[0]; }).join(', ') + '. Also your last class and text size.';
+wrap.appendChild(p);
+[['Delete saved answers', ['lockerNotesSaved']], ['Delete plan and progress', ['lockerPlan', 'lockerProgress', 'lockerMistakes']], ['Delete all my data on this site', DATA_KEYS]].forEach(function(b){
+const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn-ghost'; btn.textContent = b[0];
+btn.onclick = function(){
+if(!window.confirm(b[0] + '? This cannot be undone.')) return;
+b[1].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+if(b[1].indexOf('lockerTextSize') >= 0) document.documentElement.style.fontSize = '';
+renderSavedNotes(); renderPlan(); renderProgress(); renderMistakes(); renderReview(); renderDataControls();
+};
+wrap.appendChild(btn);
+});
+}
+
+// ---- Print my plan ----
+function printPlan(){
+document.body.classList.add('print-plan');
+const finish = function(){ document.body.classList.remove('print-plan'); window.removeEventListener('afterprint', finish); };
+window.addEventListener('afterprint', finish);
+window.print();
+setTimeout(finish, 3000);
+}
+
+// ---- Topic map: a typical study order, with "learn first" hints and practice links ----
+const TOPIC_KEY = 'lockerTopics';
+function practiceTopic(name, subjectLabel){
+switchTeacherTab('tools');
+document.getElementById('toolMode').value = 'practice';
+updateToolMode();
+document.getElementById('toolTopic').value = name + ' (' + subjectLabel + ')';
+document.getElementById('teacherPanelTools').scrollIntoView({ behavior: 'smooth', block: 'start' });
+runTool();
+}
+function renderTopicMap(){
+const wrap = document.getElementById('topicMap');
+if(!wrap) return;
+wrap.textContent = '';
+if(country === 'general'){ const p = document.createElement('p'); p.textContent = 'Pick your country and class on the home page to see a topic map for your level.'; wrap.appendChild(p); return; }
+const subj = document.getElementById('topicSubject').value;
+const band = topicBand(level);
+const list = TOPICS[subj][band];
+const done = readJSON(TOPIC_KEY, {});
+const idOf = function(t){ return subj + '|' + band + '|' + t[0]; };
+const next = list.findIndex(function(t){ return !done[idOf(t)]; });
+const ol = document.createElement('ol'); ol.className = 'topic-list';
+list.forEach(function(t, i){
+const li = document.createElement('li');
+const label = document.createElement('label');
+const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!done[idOf(t)];
+cb.onchange = function(){ const d = readJSON(TOPIC_KEY, {}); if(cb.checked) d[idOf(t)] = true; else delete d[idOf(t)]; writeJSON(TOPIC_KEY, d); renderTopicMap(); };
+label.appendChild(cb); label.appendChild(document.createTextNode(' ' + t[0]));
+if(cb.checked) label.className = 'done';
+li.appendChild(label);
+if(i === next){ const b = document.createElement('strong'); b.textContent = ' Next up'; li.appendChild(b); }
+if(t[1]){ const s = document.createElement('small'); s.textContent = 'Learn first: ' + t[1]; li.appendChild(document.createElement('br')); li.appendChild(s); }
+const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn-ghost'; btn.textContent = 'Practice this topic';
+btn.onclick = function(){ practiceTopic(t[0], TOPICS[subj].label); };
+li.appendChild(document.createElement('br')); li.appendChild(btn);
+ol.appendChild(li);
+});
+wrap.appendChild(ol);
+}
+
+// ---- About this content: what it is, when it was updated, and where the official information is ----
+function renderContentNote(){
+const el = document.getElementById('contentNote');
+if(!el) return;
+el.textContent = 'About this content: this is study help written for students. It is not an official publication and does not replace your teacher, textbook or syllabus. Content last updated: ' + CONTENT_UPDATED + '. ';
+const off = OFFICIAL_LINKS[country];
+if(off){
+el.appendChild(document.createTextNode('Official curriculum information: '));
+const a = document.createElement('a'); a.href = off[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = off[0];
+el.appendChild(a); el.appendChild(document.createTextNode('.'));
+} else {
+el.appendChild(document.createTextNode("Check your own school, state or province for the official standards."));
+}
 }
 
 async function askQuestion(){
@@ -916,3 +1076,16 @@ renderPlan(); renderProgress(); updateToolMode();
 (function(){ const pi = document.getElementById('planInput'); if(pi) pi.addEventListener('keydown', function(e){ if(e.key === 'Enter') addPlanItem(); }); })();
 renderMistakes();
 ['answerBox','toolOut','coachOutput'].forEach(function(id){ const el = document.getElementById(id); if(el) el.setAttribute('aria-live', 'polite'); });
+renderReview(); renderDataControls();
+(function(){
+const m = parseInt(localStorage.getItem('lockerSprintMin'), 10), inp = document.getElementById('sprintMin');
+if(inp && m >= 5 && m <= 60) inp.value = m;
+['teacherPanelAsk', 'teacherPanelCoach'].forEach(function(id){
+const panel = document.getElementById(id);
+if(!panel || panel.querySelector('.privacy-note')) return;
+const p = document.createElement('p'); p.className = 'privacy-note';
+p.textContent = "Before you ask: please don't type passwords, your full name, address, school name or other private details.";
+panel.insertBefore(p, panel.firstChild);
+});
+})();
+renderTopicMap(); renderContentNote();

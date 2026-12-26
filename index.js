@@ -37,16 +37,20 @@ function levelName(country, level, stream){
 }
 
 
+const THEME_ICONS = {
+ sun:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
+ moon:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
+};
 function toggleTheme(){
 const cur = document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
 const next = cur==='dark'?'light':'dark';
 document.documentElement.setAttribute('data-theme',next);
 const b=document.getElementById('themeToggleBtn');
-if(b) b.textContent = next==='dark'?'\u2600\ufe0f':'\ud83c\udf19';
+if(b) b.innerHTML = next==='dark'?THEME_ICONS.sun:THEME_ICONS.moon;
 try{localStorage.setItem('lockerNotesTheme',next);}catch(e){}
 }
 (function(){const cur=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
-const b=document.getElementById('themeToggleBtn'); if(b) b.textContent = cur==='dark'?'\u2600\ufe0f':'\ud83c\udf19';})();
+const b=document.getElementById('themeToggleBtn'); if(b) b.innerHTML = cur==='dark'?THEME_ICONS.sun:THEME_ICONS.moon;})();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 function initReveal(){
 const els=document.querySelectorAll('.reveal:not(.in-view)');
@@ -60,6 +64,8 @@ initReveal();
 let selectedCountry = null;
 let selectedBoard = null;
 
+const ICON_GLOBE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>';
+const ICON_FLAG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>';
 function renderCountries(){
 const grid = document.getElementById('countryGrid');
 grid.innerHTML = '';
@@ -68,7 +74,8 @@ const meta = COUNTRIES[key];
 const card = document.createElement('button');
 card.className = 'country-card' + (key==='general' ? ' general-card' : '') + (selectedCountry===key ? ' active' : '');
 const flag = document.createElement('span');
-flag.className='country-flag'; flag.textContent = meta.flag;
+flag.className='country-flag';
+flag.innerHTML = (key==='general' || key==='ib') ? ICON_GLOBE : ICON_FLAG;
 const nm = document.createElement('span');
 nm.className='country-name';
 nm.textContent = key==='general' ? 'General (For Everyone)' : meta.name;
@@ -149,7 +156,7 @@ grid.appendChild(a);
 if(isTopLevel){
 const gen = document.createElement('a');
 gen.className = 'level-btn general-btn';
-gen.textContent = '\u2728 General (For Everyone) \u2014 not sure? Start here';
+gen.textContent = 'General (For Everyone) \u2014 not sure? Start here';
 gen.href = 'class.html?country=general';
 grid.appendChild(gen);
 }
@@ -175,4 +182,47 @@ const box = document.createElement('p');
 const a = document.createElement('a'); a.className = 'btn btn-solid'; a.href = r.href; a.textContent = 'Continue studying: ' + String(r.name).slice(0, 60);
 box.appendChild(a); grid.parentNode.insertBefore(box, grid);
 }catch(e){}
+})();
+
+// Search across classes, subjects and topics.
+(function(){
+const grid = document.getElementById('countryGrid');
+if(!grid) return;
+const items = [];
+function names(arr){ return (arr || []).map(function(s){ return s.label; }); }
+Object.keys(COUNTRIES).forEach(function(k){
+const m = COUNTRIES[k];
+if(k === 'general'){ items.push({ title: 'General: for everyone', href: 'class.html?country=general', words: 'general everyone study skills advice', subs: '' }); return; }
+m.levels.forEach(function(lv){
+const hw = CONTENT[k] && CONTENT[k].hw ? CONTENT[k].hw[lv] : null;
+const subs = Array.isArray(hw) ? names(hw) : (hw ? Array.prototype.concat.apply([], Object.keys(hw).map(function(s){ return names(hw[s]); })) : []);
+const band = topicBand(lv);
+const topics = ['math', 'science', 'english'].map(function(s){ return TOPICS[s][band].map(function(t){ return t[0]; }).join(' '); }).join(' ');
+const streams = (m.streams && m.streams.indexOf(lv) !== -1) ? [['science', 'Science'], ['commerce', 'Commerce'], ['arts', 'Arts']] : [[null, '']];
+streams.forEach(function(st){
+items.push({
+title: m.name + ': ' + levelText(m, lv) + (st[1] ? ' (' + st[1] + ')' : ''),
+href: 'class.html?country=' + k + '&level=' + lv + (st[0] ? '&stream=' + st[0] : ''),
+words: m.name + ' ' + levelText(m, lv) + ' ' + subs.join(' ') + ' ' + topics + ' ' + st[1],
+subs: subs.filter(function(v, i, a){ return a.indexOf(v) === i; }).slice(0, 4).join(', ')
+});
+});
+});
+});
+const box = document.createElement('div'); box.className = 'search-box';
+const input = document.createElement('input'); input.type = 'search'; input.className = 'coach-input';
+input.placeholder = 'Search a class, subject or topic, e.g. Class 5 or fractions';
+input.setAttribute('aria-label', 'Search classes, subjects and topics');
+const list = document.createElement('ul'); list.className = 'plan-list'; list.setAttribute('aria-live', 'polite');
+function add(text, href){ const li = document.createElement('li'); if(href){ const a = document.createElement('a'); a.href = href; a.textContent = text; li.appendChild(a); } else { li.textContent = text; } list.appendChild(li); }
+input.addEventListener('input', function(){
+list.textContent = '';
+const q = input.value.toLowerCase().replace(/\bmaths?\b/g, 'mathematics').split(/\s+/).filter(Boolean);
+if(!q.length) return;
+const found = items.filter(function(it){ const h = it.words.toLowerCase(); return q.every(function(w){ return h.indexOf(w) >= 0; }); });
+found.slice(0, 12).forEach(function(it){ add(it.title + (it.subs ? ' - ' + it.subs : ''), it.href); });
+if(!found.length) add('No matches. Try a class like "Class 5" or a subject like "Science".');
+else if(found.length > 12) add('Showing 12 of ' + found.length + '. Type more words to narrow it down.');
+});
+box.appendChild(input); box.appendChild(list); grid.parentNode.insertBefore(box, grid);
 })();
