@@ -269,3 +269,24 @@ else if(found.length > 12) add('Showing 12 of ' + found.length + '. Type more wo
 });
 box.appendChild(input); box.appendChild(list); grid.parentNode.insertBefore(box, grid);
 })();
+
+// ---- Header streak pill (same lockerProgress data as class.html) ----
+(function(){
+try{
+const pill = document.getElementById('headerStreak'), txt = document.getElementById('headerStreakText');
+if(!pill || !txt) return;
+let list = [];
+try{ const v = JSON.parse(localStorage.getItem('lockerProgress') || '[]'); if(Array.isArray(v)) list = v; }catch(e){}
+const days = {};
+list.forEach(function(it){ if(it && it.d) days[it.d] = true; });
+const cur = new Date();
+if(!days[cur.toISOString().slice(0, 10)]) cur.setDate(cur.getDate() - 1);
+let streak = 0;
+for(;;){
+if(!days[cur.toISOString().slice(0, 10)]) break;
+streak++; cur.setDate(cur.getDate() - 1);
+}
+txt.textContent = streak + '-Day Streak';
+pill.hidden = streak < 1;
+}catch(e){}
+})();

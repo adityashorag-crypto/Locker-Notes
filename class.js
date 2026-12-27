@@ -60,8 +60,31 @@ els.forEach(function(el){io.observe(el);});
 }
 initReveal();
 
+// Sliding active-tab highlight for the floating glass pill tabbars.
+function moveTabHighlight(tabbar){
+if(!tabbar) return;
+let hl = tabbar.querySelector('.tab-highlight');
+if(!hl){
+hl = document.createElement('span');
+hl.className = 'tab-highlight';
+hl.setAttribute('aria-hidden', 'true');
+hl.style.transition = 'none'; // first placement should not animate
+tabbar.appendChild(hl);
+}
+const active = tabbar.querySelector('.tab-btn[aria-selected="true"]') || tabbar.querySelector('.tab-btn');
+if(!active) return;
+hl.style.left = active.offsetLeft + 'px';
+hl.style.width = active.offsetWidth + 'px';
+hl.style.top = active.offsetTop + 'px';
+hl.style.height = active.offsetHeight + 'px';
+if(hl.style.transition === 'none'){
+void hl.offsetWidth; // force reflow so the spring transition re-enables
+hl.style.transition = '';
+}
+}
+
 function celebrate(){
-const colors = ['#2563EB','#059669','#D97706','#E11D48','#7C3AED','#60A5FA'];
+const colors = ['#FACC15','#FDE047','#F59E0B','#F43F5E','#8B5CF6','#10B981'];
 for(let i = 0; i < 60; i++){
 const piece = document.createElement('div');
 piece.className = 'confetti-piece';
@@ -99,10 +122,11 @@ fill.style.width = (answered.size / total * 100) + '%';
 }
 }
 
-function animateScoreCount(el, finalScore, total, prefixText, suffixText){
+function animateScoreCount(el, finalScore, total, prefixText, suffixText, onDone){
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(reduceMotion || finalScore === 0){
 el.textContent = prefixText + finalScore + ' / ' + total + suffixText;
+if(onDone) onDone();
 return;
 }
 let current = 0;
@@ -113,8 +137,25 @@ el.textContent = prefixText + current + ' / ' + total;
 if(current >= finalScore){
 clearInterval(interval);
 el.textContent = prefixText + finalScore + ' / ' + total + suffixText;
+if(onDone) onDone();
 }
 }, stepTime);
+}
+
+// 1-click WhatsApp "Beat My Score" challenge, added inside #mockResult
+// once the score count-up finishes (the animation's textContent writes
+// would wipe any child element added earlier).
+const SITE_URL = 'https://adityashorag-crypto.github.io/Locker-Notes/';
+function addChallengeButton(resultBox, score, total, subj){
+if(!resultBox || resultBox.querySelector('.challenge-btn')) return;
+const a = document.createElement('a');
+a.className = 'btn btn-solid challenge-btn';
+a.target = '_blank';
+a.rel = 'noopener';
+const msg = 'I scored ' + score + ' / ' + total + ' on the ' + (SUBJECT_LABELS[subj] || subj) + ' mock test on Locker Notes (' + levelName(country, level, currentStream) + ') - can you beat my score? ' + SITE_URL;
+a.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+a.innerHTML = '<svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg> Challenge a Friend on WhatsApp';
+resultBox.appendChild(a);
 }
 
 function submitMockTest(){
@@ -167,7 +208,7 @@ suffixText = ' — New best!';
 prefixText = 'You scored ';
 suffixText = '';
 }
-animateScoreCount(resultBox, score, questions.length, prefixText, suffixText);
+animateScoreCount(resultBox, score, questions.length, prefixText, suffixText, function(){ addChallengeButton(resultBox, score, questions.length, subj); });
 showRetryMissed(area, missedIdx);
 if(!isRetry) recordProgress(subj, score, questions.length);
 updateMistakes(subj, area, missedIdx);
@@ -556,8 +597,68 @@ const list = readJSON(PROG_KEY, []);
 list.unshift({ s: (SUBJECT_LABELS[subj] || subj), c: levelName(country, level, currentStream), n: score, t: total, d: todayStr() });
 writeJSON(PROG_KEY, list.slice(0, 30)); renderProgress();
 }
+// Smooth count-up for the My Progress percentage (respects reduced motion).
+function animatePercent(el, target){
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const from = parseInt(el.textContent, 10) || 0;
+if(reduce || from === target){ el.textContent = target + '%'; return; }
+const dur = 700;
+const start = (window.performance && performance.now) ? performance.now() : Date.now();
+function frame(now){
+const p = Math.min(1, (now - start) / dur);
+const eased = 1 - Math.pow(1 - p, 3);
+el.textContent = Math.round(from + (target - from) * eased) + '%';
+if(p < 1) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+// Consecutive-day streak of finished mock tests (today may be still empty).
+function dayStreak(list){
+const days = {};
+list.forEach(function(it){ if(it && it.d) days[it.d] = true; });
+const cur = new Date();
+if(!days[cur.toISOString().slice(0, 10)]) cur.setDate(cur.getDate() - 1);
+let streak = 0;
+for(;;){
+if(!days[cur.toISOString().slice(0, 10)]) break;
+streak++; cur.setDate(cur.getDate() - 1);
+}
+return streak;
+}
+// Live frosted-glass streak pill in the floating header (both pages).
+function renderHeaderStreak(){
+const pill = document.getElementById('headerStreak'), txt = document.getElementById('headerStreakText');
+if(!pill || !txt) return;
+const s = dayStreak(readJSON(PROG_KEY, []));
+txt.textContent = s + '-Day Streak';
+pill.hidden = s < 1;
+}
+function updateProgressStats(){
+const list = readJSON(PROG_KEY, []);
+const pctEl = document.getElementById('progressPct');
+const barEl = document.getElementById('progressBarFill');
+const quizEl = document.getElementById('quizPill');
+const streakEl = document.getElementById('streakText');
+if(!pctEl && !barEl && !quizEl && !streakEl) return;
+if(!list.length){
+if(pctEl) pctEl.textContent = '0%';
+if(barEl) barEl.style.width = '0%';
+if(quizEl) quizEl.textContent = '0 tests done';
+if(streakEl) streakEl.textContent = '0-day streak';
+return;
+}
+let sum = 0;
+list.forEach(function(it){ if(it.t > 0) sum += it.n / it.t; });
+const pct = Math.round(sum / list.length * 100);
+if(pctEl) animatePercent(pctEl, pct);
+if(barEl) barEl.style.width = pct + '%';
+if(quizEl) quizEl.textContent = list.length + (list.length === 1 ? ' test done' : ' tests done');
+if(streakEl){ const s = dayStreak(list); streakEl.textContent = s + '-day streak'; }
+}
 function renderProgress(){
 const ul = document.getElementById('progressList');
+updateProgressStats();
+renderHeaderStreak();
 if(!ul) return;
 ul.textContent = '';
 const list = readJSON(PROG_KEY, []);
@@ -674,9 +775,20 @@ wrap.appendChild(row); wrap.appendChild(fb);
 
 // ---- Study sprint timer (optional) ----
 let sprintTimer = null;
+const SPRINT_RING_C = 2 * Math.PI * 52; // circumference of the r=52 sprint ring
+function setSprintRing(frac, label){
+const ring = document.getElementById('sprintRing'), txt = document.getElementById('sprintRingText');
+const clamped = Math.max(0, Math.min(1, frac));
+if(ring){ ring.style.strokeDasharray = String(SPRINT_RING_C); ring.style.strokeDashoffset = String(SPRINT_RING_C * (1 - clamped)); }
+if(txt && label !== undefined) txt.textContent = label;
+}
 function toggleSprint(){
 const btn = document.getElementById('sprintBtn'), status = document.getElementById('sprintStatus'), done = document.getElementById('sprintDone'), inp = document.getElementById('sprintMin');
-if(sprintTimer){ clearInterval(sprintTimer); sprintTimer = null; btn.textContent = 'Start sprint'; status.textContent = ''; done.textContent = 'Sprint stopped.'; return; }
+if(sprintTimer){
+clearInterval(sprintTimer); sprintTimer = null; btn.textContent = 'Start sprint'; status.textContent = ''; done.textContent = 'Sprint stopped.';
+let m0 = parseInt(inp.value, 10); if(!(m0 >= 5)) m0 = 5; if(m0 > 60) m0 = 60;
+setSprintRing(1, m0 + ':00');
+return; }
 let mins = parseInt(inp.value, 10); if(!(mins >= 5)) mins = 5; if(mins > 60) mins = 60; inp.value = mins;
 try{ localStorage.setItem('lockerSprintMin', String(mins)); }catch(e){}
 const end = Date.now() + mins * 60000;
@@ -686,16 +798,82 @@ const left = Math.max(0, Math.round((end - Date.now()) / 1000));
 if(left === 0){
 clearInterval(sprintTimer); sprintTimer = null; btn.textContent = 'Start sprint'; status.textContent = '';
 done.textContent = 'Time for a break! Stand up, stretch and drink some water.';
+setSprintRing(1, mins + ':00');
 try{ if(navigator.vibrate) navigator.vibrate(300); }catch(e){}
 return;
 }
-status.textContent = 'Focus time left: ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+const label = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+status.textContent = 'Focus time left: ' + label;
+setSprintRing(left / (mins * 60), label);
 }
 tick(); sprintTimer = setInterval(tick, 1000);
 }
 
+// ---- Focus Music: collapsible Spotify drawer inside the Study Sprint card ----
+// Embeds are lazy-loaded: no iframe (and no Spotify request) exists until a
+// preset pill or a saved playlist is actually clicked. Swap the playlist IDs
+// in FOCUS_MUSIC below any time — everything else keeps working.
+const SPOTIFY_URL_KEY = 'lockerSpotifyUrl';
+const FOCUS_MUSIC = {
+lofi: 'https://open.spotify.com/embed/playlist/37i9dQZF1DWZeKCajgoygM?utm_source=generator',
+classical: 'https://open.spotify.com/embed/playlist/37i9dQZF1DX4sWSpwq3LiO?utm_source=generator',
+rain: 'https://open.spotify.com/embed/playlist/37i9dQZF1DX3Ogo9pFvBkY?utm_source=generator'
+};
+function toggleFocusMusic(){
+const body = document.getElementById('fmBody'), btn = document.getElementById('fmToggle');
+if(!body) return;
+const show = body.hidden;
+body.hidden = !show;
+if(btn) btn.setAttribute('aria-expanded', show ? 'true' : 'false');
+}
+function loadSpotifyEmbed(src, pill){
+const player = document.getElementById('fmPlayer');
+if(!player) return;
+player.textContent = '';
+const iframe = document.createElement('iframe');
+iframe.src = src;
+iframe.title = 'Spotify player';
+iframe.loading = 'lazy';
+iframe.style.border = '0';
+iframe.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+player.appendChild(iframe);
+document.querySelectorAll('.fm-pill').forEach(function(p){ p.setAttribute('aria-checked', p === pill ? 'true' : 'false'); });
+}
+function playFocusMusic(key){
+if(!FOCUS_MUSIC[key]) return;
+const pill = document.querySelector('.fm-pill[data-fm="' + key + '"]');
+loadSpotifyEmbed(FOCUS_MUSIC[key], pill);
+const note = document.getElementById('fmNote');
+if(note) note.textContent = '';
+}
+// Accepts open.spotify.com/playlist/<id>, open.spotify.com/intl-xx/playlist/<id> or spotify:playlist:<id>.
+function spotifyEmbedFromUrl(raw){
+const s = String(raw || '').trim();
+const m = s.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?playlist\/([A-Za-z0-9]+)/) || s.match(/^spotify:playlist:([A-Za-z0-9]+)/);
+return m ? 'https://open.spotify.com/embed/playlist/' + m[1] + '?utm_source=generator' : null;
+}
+function saveFocusMusicUrl(){
+const input = document.getElementById('fmUrl'), note = document.getElementById('fmNote');
+const raw = input ? input.value.trim() : '';
+const embed = spotifyEmbedFromUrl(raw);
+if(!embed){
+if(note) note.textContent = "That doesn't look like a Spotify playlist link. Try a link like open.spotify.com/playlist/...";
+return;
+}
+try{ localStorage.setItem(SPOTIFY_URL_KEY, raw); }catch(e){}
+loadSpotifyEmbed(embed, null);
+if(note) note.textContent = 'Saved on this device. It will be ready next time you open the locker.';
+}
+(function(){
+try{
+const saved = localStorage.getItem(SPOTIFY_URL_KEY);
+const input = document.getElementById('fmUrl');
+if(saved && input) input.value = saved;
+}catch(e){}
+})();
+
 // ---- Saved data controls ----
-const DATA_KEYS = ['lockerNotesSaved', 'lockerPlan', 'lockerProgress', 'lockerMistakes', 'lockerRecent', 'lockerTextSize', 'lockerSprintMin', 'lockerTopics', 'lockerMyClass', 'lockerAskMode', 'lockerLockerItems'];
+const DATA_KEYS = ['lockerNotesSaved', 'lockerPlan', 'lockerProgress', 'lockerMistakes', 'lockerRecent', 'lockerTextSize', 'lockerSprintMin', 'lockerTopics', 'lockerMyClass', 'lockerAskMode', 'lockerLockerItems', 'lockerSpotifyUrl'];
 function renderDataControls(){
 const wrap = document.getElementById('dataControls');
 if(!wrap) return;
@@ -942,6 +1120,7 @@ names.forEach(function(n, i){
 tabs[i].setAttribute('aria-selected', n === which ? 'true' : 'false');
 document.getElementById(ids[i]).classList.toggle('active', n === which);
 });
+moveTabHighlight(document.getElementById('teacherTabbar'));
 }
 
 // Shows coaching notes as plain text (never as HTML), under a small heading.
@@ -1066,13 +1245,12 @@ const btn = document.createElement('button');
 btn.className = 'tab-btn';
 btn.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
 btn.textContent = subj.label;
-if(i === 0) btn.style.borderTop = '4px solid ' + SUBJECT_COLORS[i % 4];
 btn.onclick = function(){
 tabbar.querySelectorAll('.tab-btn').forEach(function(b){
-b.setAttribute('aria-selected','false'); b.style.borderTop = '';
+b.setAttribute('aria-selected','false');
 });
 btn.setAttribute('aria-selected','true');
-btn.style.borderTop = '4px solid ' + SUBJECT_COLORS[i % 4];
+moveTabHighlight(tabbar);
 wrap.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
 wrap.querySelector('.panel[data-p="' + subj.key + '"]').classList.add('active');
 };
@@ -1093,6 +1271,7 @@ ul.appendChild(li);
 panel.appendChild(ul);
 wrap.appendChild(panel);
 });
+moveTabHighlight(tabbar);
 }
 
 function renderAdvice(){
@@ -1220,6 +1399,11 @@ renderReview(); renderDataControls(); renderLockerCount(); renderLockerList(); s
 (function(){
 const m = parseInt(localStorage.getItem('lockerSprintMin'), 10), inp = document.getElementById('sprintMin');
 if(inp && m >= 5 && m <= 60) inp.value = m;
+if(inp){
+const showMins = function(){ let v = parseInt(inp.value, 10); if(!(v >= 5)) v = 5; if(v > 60) v = 60; setSprintRing(1, v + ':00'); };
+if(!sprintTimer) showMins();
+inp.addEventListener('change', function(){ if(!sprintTimer) showMins(); });
+}
 ['teacherPanelAsk', 'teacherPanelCoach'].forEach(function(id){
 const panel = document.getElementById(id);
 if(!panel || panel.querySelector('.privacy-note')) return;
@@ -1229,3 +1413,13 @@ panel.insertBefore(p, panel.firstChild);
 });
 })();
 renderTopicMap(); renderContentNote();
+// Keep the sliding tab highlight glued to the active tab (fonts, resize, load).
+window.addEventListener('resize', function(){
+moveTabHighlight(document.getElementById('teacherTabbar'));
+moveTabHighlight(document.getElementById('hwTabbar'));
+});
+window.addEventListener('load', function(){
+moveTabHighlight(document.getElementById('teacherTabbar'));
+moveTabHighlight(document.getElementById('hwTabbar'));
+});
+moveTabHighlight(document.getElementById('teacherTabbar'));
