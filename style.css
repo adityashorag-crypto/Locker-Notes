@@ -884,11 +884,11 @@ main.wrap:has(.bento-grid){max-width:1280px; width:94%;}
 /* ---- Shared-element view transition: the floating glass navbar ---- */
 @view-transition{ navigation:auto; }
 header{view-transition-name:site-header;}
-::view-transition-old(root){animation:lnRootOut 280ms cubic-bezier(0.22,1,0.36,1) both;}
-::view-transition-new(root){animation:lnRootIn 280ms cubic-bezier(0.22,1,0.36,1) both;}
+::view-transition-old(root){animation:lnRootOut 150ms cubic-bezier(0.22,1,0.36,1) both;}
+::view-transition-new(root){animation:lnRootIn 150ms cubic-bezier(0.22,1,0.36,1) both;}
 @keyframes lnRootIn{
-  from{opacity:0; transform:translateY(14px);}
-  to{opacity:1; transform:none;}
+  from{opacity:0;}
+  to{opacity:1;}
 }
 @keyframes lnRootOut{
   from{opacity:1;}
@@ -897,22 +897,23 @@ header{view-transition-name:site-header;}
 /* Graceful fade-in fallback for browsers without cross-document VT
    (unknown ::view-transition-* rules are simply ignored there). */
 @media (prefers-reduced-motion: no-preference){
-  body{animation:lnPageFade 280ms cubic-bezier(0.22,1,0.36,1) both;}
+  body{animation:lnPageFade 150ms cubic-bezier(0.22,1,0.36,1) both;}
 }
 @keyframes lnPageFade{
   from{opacity:0;}
   to{opacity:1;}
 }
 
-/* ---- Staggered entrance (JS assigns --ln-delay in 60ms steps) ---- */
+/* ---- Staggered entrance (JS assigns --ln-delay in 25ms steps, max 100ms) ----
+   GPU-cheap on purpose: opacity + transform only, no filter: blur(). */
 @keyframes lnEnter{
-  from{opacity:0; filter:blur(8px); transform:translateY(10px);}
-  to{opacity:1; filter:blur(0); transform:none;}
+  from{opacity:0; transform:translateY(6px);}
+  to{opacity:1; transform:none;}
 }
 @media (prefers-reduced-motion: no-preference){
   .ln-enter{
-    opacity:0; filter:blur(8px); transform:translateY(10px);
-    animation:lnEnter 480ms cubic-bezier(0.22,1,0.36,1) var(--ln-delay, 0ms) forwards;
+    opacity:0; transform:translateY(6px);
+    animation:lnEnter 180ms cubic-bezier(0.22,1,0.36,1) var(--ln-delay, 0ms) both;
   }
 }
 
