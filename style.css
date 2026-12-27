@@ -689,8 +689,9 @@ body.print-note #printNote{display:block!important;padding:24px}
    2-Column Bento workspace (class.html)
    ========================================================================== */
 .bento-grid{
-  display:grid; grid-template-columns:65fr 35fr; gap:22px;
+  display:grid; grid-template-columns:minmax(0, 2.1fr) 340px; gap:28px;
   align-items:start; margin-top:12px; padding-bottom:28px;
+  max-width:1280px;
 }
 .bento-main{display:grid; gap:6px; min-width:0;}
 .bento-main section{padding:26px 0 20px;}
@@ -849,4 +850,26 @@ body.print-note #printNote{display:block!important;padding:24px}
 .bento-side .bento-card{padding:16px 16px 14px;}
 @media (max-width:640px){
   .page-top{padding-top:12px; gap:10px;}
+}
+
+/* ---------- Wide desktop workspace (class page only) ---------- */
+/* The class page gets a 1280px / 94% container so the left column
+   (Quick Answers, Homework Help, Mock Tests, AI Teacher) gets wide,
+   comfortable breathing room; index.html keeps the 1000px wrap. */
+body:has(.bento-grid) header{max-width:1280px;}
+main.wrap:has(.bento-grid){max-width:1280px; width:94%;}
+.page-top{max-width:1280px;}
+/* Left-column cards: full width + generous horizontal padding */
+.bento-main .search-wrap,
+.bento-main .panel-wrap,
+.bento-main .mock-wrap{
+  width:100%;
+  padding-left:28px;
+  padding-right:28px;
+}
+@media (max-width:900px){
+  main.wrap:has(.bento-grid){width:100%;}
+  .bento-main .search-wrap,
+  .bento-main .panel-wrap,
+  .bento-main .mock-wrap{padding-left:20px; padding-right:20px;}
 }
