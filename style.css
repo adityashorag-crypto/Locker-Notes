@@ -560,11 +560,11 @@ footer a:hover{text-decoration:underline;}
   background:#FFFDF6;
   -webkit-backdrop-filter:blur(16px);
   backdrop-filter:blur(16px);
-  animation:introCurtain 700ms cubic-bezier(0.76,0,0.24,1) 750ms forwards;
+  animation:introCurtain 800ms cubic-bezier(0.76,0,0.24,1) 1650ms forwards;
 }
 #intro .in-logo, #intro .in-tag{
-  opacity:0; transform:translateY(12px);
-  animation:introContent 450ms cubic-bezier(0.22,1,0.36,1) forwards;
+  opacity:0; transform:translateY(14px);
+  animation:introContent 650ms cubic-bezier(0.22,1,0.36,1) forwards;
 }
 #intro .in-logo{
   font-family:var(--display); font-weight:400;
@@ -575,7 +575,7 @@ footer a:hover{text-decoration:underline;}
   width:min(220px,55vw); height:2px; border-radius:2px;
   background:#FACC15; transform:scaleX(0);
   transform-origin:center;
-  animation:introAccent 450ms cubic-bezier(0.22,1,0.36,1) forwards;
+  animation:introAccent 650ms cubic-bezier(0.22,1,0.36,1) forwards;
 }
 #intro .in-tag{margin:0;color:#6B7280;font-size:clamp(.85rem,3.2vw,1.05rem);letter-spacing:.02em;}
 @keyframes introContent{to{opacity:1;transform:translateY(0)}}
