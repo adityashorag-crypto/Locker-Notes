@@ -290,3 +290,18 @@ txt.textContent = streak + '-Day Streak';
 pill.hidden = streak < 1;
 }catch(e){}
 })();
+
+// ---- Staggered entrance: hero cards, country tiles, bento panels ----
+(function(){
+try{
+if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+var sel = '.hero .eyebrow, .hero h1, .hero > p, .cta-row, .country-card, .feature-card, .bento-card, .continue-banner';
+var i = 0;
+document.querySelectorAll(sel).forEach(function(el){
+if(el.classList && el.classList.contains('reveal')) return;
+el.style.setProperty('--ln-delay', (i * 60) + 'ms');
+el.classList.add('ln-enter');
+i++;
+});
+}catch(e){}
+})();
