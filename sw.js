@@ -1,7 +1,7 @@
 // Locker Notes service worker (offline support).
 // IMPORTANT: when you add, rename or delete a site file, update ASSETS below
 // and change the number in CACHE_NAME so visitors get the new version.
-const CACHE_NAME = 'locker-notes-v15';
+const CACHE_NAME = 'locker-notes-v16';
 const ASSETS = [
   './',
   './index.html',
@@ -17,18 +17,21 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(ASSETS))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((names) => Promise.all(
-      names.filter((name) => name !== CACHE_NAME).map((name) => caches.delete(name))
-    ))
+    Promise.all([
+      caches.keys().then((names) => Promise.all(
+        names.filter((name) => name !== CACHE_NAME).map((name) => caches.delete(name))
+      )),
+      self.clients.claim()
+    ])
   );
-  self.clients.claim();
 });
 
 // Network first, cache as a backup: visitors always get the newest files

@@ -317,7 +317,7 @@ var ticking = false;
 function apply(){
 var y = window.scrollY || 0;
 if(y < 30 || y < lastY){ header.classList.remove('header-compact'); }
-else if(y > 50){ header.classList.add('header-compact'); }
+else if(y > 40){ header.classList.add('header-compact'); }
 lastY = y;
 ticking = false;
 }

@@ -1014,3 +1014,44 @@ header{view-transition-name:site-header;}
     transform:scale(0.9); transform-origin:bottom right;
   }
 }
+
+/* Final mobile overrides: keep top-row controls together and make
+   scroll and text-size placement win over older responsive rules. */
+@media (max-width:768px){
+  header{width:calc(100% - 8px);}
+  header .header-inner{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    padding:8px 14px;
+  }
+  header .brand-sub{display:none !important;}
+  header .header-inner > .header-streak{margin-left:auto;}
+  header nav{
+    display:flex;
+    flex:0 0 100%;
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    white-space:nowrap;
+    gap:12px;
+    padding:4px 14px 8px;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  header nav::-webkit-scrollbar{display:none;}
+  header.header-compact nav{display:none !important;}
+  header.header-compact .header-inner{padding:6px 12px !important;}
+  #textSizeBar{
+    left:auto !important;
+    right:12px !important;
+    bottom:14px !important;
+    padding:4px 8px !important;
+    opacity:0.85;
+  }
+}
+
+@media (max-width:360px){
+  header .header-inner{gap:4px; padding:8px;}
+}
