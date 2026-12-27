@@ -553,22 +553,34 @@ footer a:hover{text-decoration:underline;}
 .course-note{font-size:0.78rem; color:var(--ink-soft); margin-top:16px; text-align:center;}
 
 /* ---------- Intro (home page) ---------- */
-#intro{position:fixed;inset:0;z-index:9999;background:#0E1017;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;overflow:hidden;cursor:pointer;animation:introOut .9s cubic-bezier(.77,0,.18,1) 3.4s forwards}
-#intro .in-dot{position:absolute;width:14px;height:14px;border-radius:50%;opacity:0;animation:introDot 2.8s ease-out forwards}
-#intro .in-dot:nth-child(1){left:18%;top:70%;background:#3B82F6;animation-delay:.2s}
-#intro .in-dot:nth-child(2){left:78%;top:65%;background:#E11D48;animation-delay:.5s}
-#intro .in-dot:nth-child(3){left:30%;top:80%;background:#059669;animation-delay:.8s}
-#intro .in-dot:nth-child(4){left:66%;top:82%;background:#7C3AED;animation-delay:.35s}
-#intro .in-dot:nth-child(5){left:50%;top:75%;background:#D97706;animation-delay:.65s}
-#intro .in-logo{font-family:var(--sans);font-weight:700;font-size:clamp(2rem,9vw,4.2rem);color:#18181B;background:var(--primary);padding:12px 28px;border-radius:16px;letter-spacing:-0.02em;animation:introPop .9s cubic-bezier(.2,1.4,.4,1) .3s both}
-#intro .in-line{height:4px;width:0;border-radius:2px;background:#FDE047;animation:introLine .8s ease-out 1s forwards}
-#intro .in-tag{margin:0;color:#94A3B8;font-size:clamp(.85rem,3.2vw,1.1rem);letter-spacing:.04em;animation:introFade .9s ease-out 1.5s both}
-#intro .in-skip{position:absolute;bottom:22px;margin:0;font-size:.75rem;color:#64748B;animation:introFade .6s ease-out 2s both}
-@keyframes introPop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
-@keyframes introLine{to{width:min(240px,50vw)}}
-@keyframes introFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes introDot{0%{opacity:0;transform:translateY(0) scale(.4)}25%{opacity:.9}100%{opacity:0;transform:translateY(-70vh) scale(1.3)}}
-@keyframes introOut{to{transform:translateY(-100%);visibility:hidden}}
+#intro{
+  position:fixed; inset:0; z-index:9999;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:14px; overflow:hidden; cursor:pointer;
+  background:#FFFDF6;
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
+  animation:introCurtain 650ms cubic-bezier(0.22,1,0.36,1) forwards;
+}
+#intro .in-logo{
+  font-family:var(--display); font-weight:400;
+  font-size:clamp(2.4rem,9vw,4.2rem); color:#18181B;
+  letter-spacing:-0.02em;
+  opacity:0; transform:translateY(8px);
+  animation:introWordmark 200ms ease-out forwards;
+}
+#intro .in-line{
+  width:min(220px,55vw); height:2px; border-radius:2px;
+  background:#FACC15; transform:translateY(8px) scaleX(0);
+  transform-origin:left; opacity:0;
+  animation:introAccent 220ms ease-out 40ms forwards;
+}
+@keyframes introWordmark{to{opacity:1;transform:translateY(0)}}
+@keyframes introAccent{to{opacity:1;transform:translateY(0) scaleX(1)}}
+@keyframes introCurtain{
+  0%,35%{transform:translateY(0)}
+  100%{transform:translateY(-100%);visibility:hidden}
+}
 @media (prefers-reduced-motion:reduce){#intro{display:none}}
 /* ---------- Study tools, flashcards, plan ---------- */
 .retry-btn{margin-top:12px}

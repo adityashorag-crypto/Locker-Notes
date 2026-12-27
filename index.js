@@ -324,3 +324,11 @@ window.addEventListener('scroll', function(){
 if(!ticking){ ticking = true; window.requestAnimationFrame(apply); }
 }, {passive:true});
 })();
+
+(function(){
+var intro = document.getElementById('intro');
+if(!intro) return;
+intro.addEventListener('animationend', function(event){
+if(event.target === intro && event.animationName === 'introCurtain'){ intro.remove(); }
+});
+})();
