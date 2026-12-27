@@ -944,3 +944,73 @@ header{view-transition-name:site-header;}
   border-color:rgba(255,255,255,0.16);
   box-shadow:0 1px 2px rgba(0,0,0,.35), 0 14px 36px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,0.14);
 }
+
+/* ==========================================================================
+   Mobile performance & compact header (≤768px) — desktop untouched
+   ========================================================================== */
+@media (max-width:768px){
+  header{height:auto;}
+  /* Lighter glass: 6px blur + more opaque cards = lag-free scrolling */
+  :root{
+    --glass-blur:blur(6px) saturate(140%);
+    --panel:rgba(255,253,245,0.92);
+    --glass:rgba(255,253,245,0.92);
+  }
+  :root[data-theme="dark"]{
+    --glass-blur:blur(6px) saturate(140%);
+    --panel:rgba(24,27,38,0.90);
+    --glass:rgba(24,27,38,0.90);
+  }
+  /* Static gradient wash replaces the two blurred glow orbs (no filter cost) */
+  body::before, body::after{display:none;}
+  body{
+    background:
+      radial-gradient(1100px 560px at 88% -12%, rgba(254,240,138,0.4) 0%, rgba(254,240,138,0) 62%),
+      radial-gradient(950px 520px at -12% 112%, rgba(253,230,138,0.34) 0%, rgba(253,230,138,0) 62%),
+      var(--bg);
+  }
+  :root[data-theme="dark"] body{
+    background:
+      radial-gradient(1100px 560px at 88% -12%, rgba(250,204,21,0.08) 0%, rgba(250,204,21,0) 62%),
+      radial-gradient(950px 520px at -12% 112%, rgba(99,102,241,0.07) 0%, rgba(99,102,241,0) 62%),
+      var(--bg);
+  }
+
+  /* Compact single-row header: brand + streak + buttons on row one,
+     nav links as a horizontal-scroll single row underneath */
+  .header-inner{
+    flex-direction:row; align-items:center;
+    padding:8px; gap:2px;
+    transition:padding 0.25s ease;
+  }
+  .header-inner > a{order:1; min-width:0;}
+  .brand{gap:3px;}
+  .brand-logo{width:18px; height:18px;}
+  .brand-tab{font-size:0.78rem;}
+  .brand-sub{display:none;}
+  .header-inner > .header-streak{order:2; margin-left:auto;}
+  .header-streak{gap:3px; padding:3px 4px; font-size:0.6rem;}
+  .header-streak .icon{width:12px; height:12px;}
+  .header-inner > button{order:3; flex:none; width:32px; height:32px; padding:6px;}
+  nav{
+    order:4; flex:0 0 100%;
+    flex-wrap:nowrap; white-space:nowrap; overflow-x:auto;
+    -webkit-overflow-scrolling:touch; scrollbar-width:none;
+    gap:14px; font-size:0.8rem; padding-bottom:2px;
+    max-height:44px; opacity:1;
+    transition:max-height 0.25s ease, opacity 0.2s ease, padding 0.25s ease;
+  }
+  nav::-webkit-scrollbar{display:none;}
+
+  /* Auto-minimize: .header-compact is toggled by the passive scroll
+     listeners in index.js / class.js (inert on desktop by design) */
+  .header-compact .header-inner{padding:6px 14px;}
+  .header-compact nav{max-height:0; opacity:0; padding-bottom:0; overflow:hidden;}
+  .header-compact .brand-sub{display:none;}
+
+  /* Tuck the A-/A+ text-size bar into the bottom-right corner */
+  #textSizeBar{
+    right:12px; left:auto; bottom:14px;
+    transform:scale(0.9); transform-origin:bottom right;
+  }
+}

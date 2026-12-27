@@ -306,3 +306,23 @@ i++;
 });
 }catch(e){}
 })();
+
+// ---- Auto-minimize the floating header while scrolling (passive, rAF-throttled;
+// the .header-compact styling only exists inside the ≤768px media query) ----
+(function(){
+var header = document.querySelector('header');
+if(!header) return;
+var lastY = window.scrollY || 0;
+var ticking = false;
+function apply(){
+var y = window.scrollY || 0;
+if(y < 30 || y < lastY){ header.classList.remove('header-compact'); }
+else if(y > 50){ header.classList.add('header-compact'); }
+lastY = y;
+ticking = false;
+}
+apply();
+window.addEventListener('scroll', function(){
+if(!ticking){ ticking = true; window.requestAnimationFrame(apply); }
+}, {passive:true});
+})();
