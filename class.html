@@ -54,51 +54,14 @@
 <div id="printNote" aria-hidden="true"></div>
 <main class="wrap">
 
-<section style="padding-top:34px; padding-bottom:10px;">
-<a href="index.html" class="back-link"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg> Back to home</a>
-<div class="page-context">
-<div>
+<div class="page-top">
+<a href="index.html" class="back-link" aria-label="Back to home"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg> Back</a>
+<div class="page-top-info">
 <h2 id="ctxTitle">Loading&hellip;</h2>
 <p id="ctxSub"></p>
 </div>
 <div id="streamPickerArea"></div>
 </div>
-</section>
-
-<section id="howto">
-<details class="howto"><summary>How to use this page</summary>
-<ol>
-<li><strong>Quick answers:</strong> search for a common question first.</li>
-<li><strong>AI Teacher:</strong> pick a subject and topic, then ask. Press Try again if it is busy.</li>
-<li><strong>Mock tests:</strong> pick a subject, take the test, then retry the ones you missed. Flashcards use the same questions.</li>
-<li><strong>Saved answers:</strong> press Save this answer to keep it on this device. Nothing needs an account.</li>
-</ol>
-</details>
-</section>
-
-<section id="plan">
-<div class="section-head"><h2><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg> My Study Plan</h2><p>Set a small goal for today. Everything stays on this device.</p></div>
-<div class="plan-wrap">
-<p class="no-print"><button class="btn btn-ghost" type="button" onclick="printPlan()">Print my plan</button></p>
-<div class="coach-row no-print"><input type="text" class="coach-input" id="planInput" maxlength="80" placeholder="Today's goal, e.g. finish 10 fractions questions" aria-label="Today's goal"><button class="btn btn-solid" type="button" onclick="addPlanItem()">Add goal</button></div>
-<ul class="plan-list" id="planList"></ul>
-<h3>Mistakes to review</h3>
-<div id="mistakeList"></div>
-<div class="no-print">
-<h3>My saved data</h3>
-<div id="dataControls"></div>
-</div>
-</div>
-</section>
-
-<section id="topics">
-<div class="section-head"><h2><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg> Topic Map</h2><p>A typical order to study topics in. Your school's syllabus may differ, so check with your teacher.</p></div>
-<div class="plan-wrap">
-<label for="topicSubject">Subject</label>
-<select id="topicSubject" class="coach-select" onchange="renderTopicMap()"><option value="math">Mathematics</option><option value="science">Science</option><option value="english">English</option></select>
-<div id="topicMap"></div>
-</div>
-</section>
 
 <div class="bento-grid">
 <div class="bento-main">
@@ -265,6 +228,41 @@
 </aside>
 
 </div><!-- /bento-grid -->
+
+<section id="howto">
+<details class="howto"><summary>How to use this page</summary>
+<ol>
+<li><strong>Quick answers:</strong> search for a common question first.</li>
+<li><strong>AI Teacher:</strong> pick a subject and topic, then ask. Press Try again if it is busy.</li>
+<li><strong>Mock tests:</strong> pick a subject, take the test, then retry the ones you missed. Flashcards use the same questions.</li>
+<li><strong>Saved answers:</strong> press Save this answer to keep it on this device. Nothing needs an account.</li>
+</ol>
+</details>
+</section>
+
+<section id="plan">
+<div class="section-head"><h2><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg> My Study Plan</h2><p>Set a small goal for today. Everything stays on this device.</p></div>
+<div class="plan-wrap">
+<p class="no-print"><button class="btn btn-ghost" type="button" onclick="printPlan()">Print my plan</button></p>
+<div class="coach-row no-print"><input type="text" class="coach-input" id="planInput" maxlength="80" placeholder="Today's goal, e.g. finish 10 fractions questions" aria-label="Today's goal"><button class="btn btn-solid" type="button" onclick="addPlanItem()">Add goal</button></div>
+<ul class="plan-list" id="planList"></ul>
+<h3>Mistakes to review</h3>
+<div id="mistakeList"></div>
+<div class="no-print">
+<h3>My saved data</h3>
+<div id="dataControls"></div>
+</div>
+</div>
+</section>
+
+<section id="topics">
+<div class="section-head"><h2><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg> Topic Map</h2><p>A typical order to study topics in. Your school's syllabus may differ, so check with your teacher.</p></div>
+<div class="plan-wrap">
+<label for="topicSubject">Subject</label>
+<select id="topicSubject" class="coach-select" onchange="renderTopicMap()"><option value="math">Mathematics</option><option value="science">Science</option><option value="english">English</option></select>
+<div id="topicMap"></div>
+</div>
+</section>
 
 <section id="advice">
 <div class="section-head">
