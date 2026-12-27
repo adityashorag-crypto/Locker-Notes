@@ -38,8 +38,9 @@
 <div id="intro" onclick="this.remove()" aria-hidden="true">
 <div class="in-logo">Locker Notes</div>
 <div class="in-line"></div>
+<p class="in-tag">free homework help &amp; advice for students</p>
 </div>
-<script>try{var intro=document.getElementById('intro');if(sessionStorage.getItem('lnIntro')||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){intro.remove();}else{sessionStorage.setItem('lnIntro','1');}}catch(e){}</script>
+<script>if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.getElementById('intro').remove();}</script>
 
 <header>
 <div class="header-inner">

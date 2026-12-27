@@ -329,6 +329,6 @@ if(!ticking){ ticking = true; window.requestAnimationFrame(apply); }
 var intro = document.getElementById('intro');
 if(!intro) return;
 intro.addEventListener('animationend', function(event){
-if(event.target === intro && event.animationName === 'introCurtain'){ intro.remove(); }
+if(event.target === intro && event.animationName === 'introCurtain'){ intro.style.display = 'none'; }
 });
 })();
