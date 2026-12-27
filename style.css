@@ -1055,3 +1055,25 @@ header{view-transition-name:site-header;}
 @media (max-width:360px){
   header .header-inner{gap:4px; padding:8px;}
 }
+
+@media (max-width:768px){
+  header{
+    backdrop-filter:none !important;
+    -webkit-backdrop-filter:none !important;
+    background:rgba(255,253,245,0.97) !important;
+    transition:transform 0.18s ease, padding 0.18s ease !important;
+    will-change:transform;
+  }
+  :root[data-theme="dark"] header{
+    background:rgba(24,27,38,0.97) !important;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root){
+    animation:none !important;
+  }
+  .ln-enter{
+    opacity:1 !important;
+    transform:none !important;
+    animation:none !important;
+  }
+}

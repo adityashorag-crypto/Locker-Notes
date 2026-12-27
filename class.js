@@ -1445,13 +1445,11 @@ i++;
 (function(){
 var header = document.querySelector('header');
 if(!header) return;
-var lastY = window.scrollY || 0;
 var ticking = false;
 function apply(){
 var y = window.scrollY || 0;
-if(y < 30 || y < lastY){ header.classList.remove('header-compact'); }
-else if(y > 40){ header.classList.add('header-compact'); }
-lastY = y;
+if(y > 55){ header.classList.add('header-compact'); }
+else if(y < 20){ header.classList.remove('header-compact'); }
 ticking = false;
 }
 apply();
